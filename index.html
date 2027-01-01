@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101215" />
+    <title>PYROS — Wildfire research lab</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="src/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 43" width="32" height="37" aria-hidden="true">
+          <path fill="#ff6528" d="M19 0c2 11-16 16-16 29 0 7 6 12 13 13C5 30 34 20 19 0Z" />
+          <path fill="#ff853a" d="M30 12c1 9-19 21-10 30 0-7 18-13 10-30Z" />
+          <path fill="#ffc055" d="M36 24c-2 8-10 11-12 18 13-2 16-10 12-18Z" /></svg
+        >PYROS
+      </div>
+      <nav>
+        <button class="active" data-page="sim"><i data-i="MountainSnow"></i>Simulation</button>
+        <button data-page="lab"><i data-i="FlaskConical"></i>Research lab</button>
+        <button data-page="notes"><i data-i="BookOpen"></i>Methods</button>
+      </nav>
+      <div class="end">
+        <span class="status">Research only</span
+        ><button class="outline" id="export">
+          <i data-i="Download"></i>Export<span class="wide"> run</span>
+        </button>
+      </div>
+    </header>
+    <main id="sim">
+      <section class="stage">
+        <section class="map" id="map">
+          <div id="surface"></div>
+          <div class="fade"></div>
+          <div class="site">
+            <div class="tag"><b></b> KABYLIA &nbsp; / &nbsp; ALGERIA</div>
+            <div class="pick">
+              <h1 id="title">Akfadou Forest</h1>
+              <i data-i="ChevronDown"></i>
+              <select id="site" aria-label="Study region">
+                <option value="0">Akfadou Forest</option>
+                <option value="1">Yakouren Forest</option>
+                <option value="2">Djurdjura Range</option>
+              </select>
+            </div>
+            <small id="coords"></small>
+          </div>
+          <div class="tools">
+            <button id="compass" title="Reset orientation" aria-label="Reset orientation">
+              <span id="north"
+                >N<svg viewBox="0 0 24 26" width="19">
+                  <path fill="#ff7036" d="M12 1L2 23l10-6z" />
+                  <path fill="#f3f3ed" d="M12 1l10 22-10-6z" /></svg
+              ></span>
+            </button>
+            <div class="stack">
+              <button id="in" aria-label="Zoom in" title="Zoom in"><i data-i="Plus"></i></button
+              ><button id="out" title="Zoom out" aria-label="Zoom out">
+                <i data-i="Minus"></i>
+              </button>
+            </div>
+            <div class="stack">
+              <button id="view3d" title="Toggle 2D / 3D" aria-label="3D mode">3D</button>
+              <button
+                id="windField"
+                title="Wind trails"
+                aria-label="Wind trails"
+                aria-pressed="true"
+              >
+                <i data-i="Wind"></i>
+              </button>
+              <button id="home" aria-label="Recenter view" title="Recenter view">
+                <i data-i="LocateFixed"></i>
+              </button>
+            </div>
+          </div>
+          <div id="pin"><span></span><em>Ignition</em></div>
+          <div class="mapbar">
+            <div class="pick tile">
+              <i data-i="Layers"></i><span id="layerName">Terrain</span><i data-i="ChevronDown"></i>
+              <select id="layer" aria-label="Map layer">
+                <option value="terrain">Terrain</option>
+                <option value="cover">Land cover</option>
+                <option value="elevation">Elevation</option>
+              </select>
+            </div>
+            <div class="key" id="key"></div>
+            <div class="ruler"><span id="scale"></span>1 km</div>
+          </div>
+          <div id="hint" role="status"></div>
+          <div id="edge" hidden>Extent reached · area truncated</div>
+        </section>
+        <section class="readings">
+          <div>
+            <label><i data-i="ChartArea"></i>Area reached</label><strong id="area">—</strong> ha
+          </div>
+          <div>
+            <label><i data-i="Flame"></i>Active front</label><strong id="active">—</strong> ha
+          </div>
+          <div>
+            <label><i data-i="Clock3"></i>Elapsed</label><strong id="elapsed">—</strong> min
+          </div>
+          <div class="spark">
+            <label>Area over time <span id="clabel"></span></label
+            ><svg id="curve" viewBox="0 0 260 39" preserveAspectRatio="none"></svg>
+          </div>
+        </section>
+        <section class="timeline">
+          <button id="rewind" aria-label="Restart at zero" title="Restart at zero">
+            <i data-i="SkipBack"></i>
+          </button>
+          <button id="play" aria-label="Play simulation" title="Play / pause">
+            <i data-i="Play"></i>
+          </button>
+          <div class="seek">
+            <input
+              type="range"
+              id="time"
+              min="0"
+              max="240"
+              value="72"
+              aria-label="Elapsed minutes"
+            />
+            <div><span>0h</span><span>1h</span><span>2h</span><span>3h</span><span>4h</span></div>
+          </div>
+          <button
+            class="outline"
+            id="speed"
+            title="Playback rate, base speed 3 simulated minutes per second"
+          >
+            2×
+          </button>
+        </section>
+      </section>
+      <aside>
+        <div class="asidehead">
+          <h2><i data-i="SlidersHorizontal"></i>Scenario</h2>
+          <button id="reset" title="Restore this region's default scenario">
+            <i data-i="RotateCcw"></i>Reset
+          </button>
+        </div>
+        <div class="settings">
+          <div class="caption">WEATHER INPUT</div>
+          <div class="pick weather">
+            <i data-i="CloudSun"></i><span id="source"></span><i data-i="ChevronDown"></i>
+            <select id="weather" aria-label="Weather snapshot"></select>
+          </div>
+          <div id="sliders"></div>
+          <div class="origin">
+            <div class="caption">IGNITION POINT</div>
+            <div class="where"><i data-i="Crosshair"></i><span id="ignition"></span></div>
+            <p>Click terrain to move the ignition. Drag to orbit the scene.</p>
+          </div>
+          <button class="compare" id="compare">
+            <i data-i="ChartNoAxesCombined"></i>Compare scenarios
+          </button>
+          <p class="foot">Experimental simulation · No emergency use</p>
+        </div>
+      </aside>
+    </main>
+    <article id="lab" hidden>
+      <div class="tag"><b></b> EXPERIMENT 01 &nbsp; / &nbsp; MACHINE LEARNING</div>
+      <h1>Can a weather model travel?</h1>
+      <p>
+        Train a classifier on one Algerian region and test it on every day in the other. Switch the
+        test region to see where it fails.
+      </p>
+      <div class="tabs">
+        <button data-fold="0" class="active">Test on Sidi Bel Abbès</button
+        ><button data-fold="1">Test on Béjaïa</button>
+      </div>
+      <section class="labgrid">
+        <div>
+          <div class="caption" id="split"></div>
+          <h2>Classification accuracy</h2>
+          <div id="bars"></div>
+          <p id="summary"></p>
+        </div>
+        <div>
+          <div class="caption">122 HELD-OUT DAYS</div>
+          <h2>Confusion matrix</h2>
+          <div id="matrix"></div>
+        </div>
+        <div class="full">
+          <div class="caption">JUNE — SEPTEMBER 2012</div>
+          <h2>Daily classification errors</h2>
+          <div id="days"></div>
+          <div class="key">
+            <span><b></b>Correct</span><span><b class="red"></b>False alarm</span
+            ><span><b class="blue"></b>Missed fire</span>
+          </div>
+          <p id="dayinfo"></p>
+        </div>
+      </section>
+      <p>
+        UCI Algerian Forest Fires · Daily labels, not fire perimeters. The two tests share the same
+        summer. These scores do not measure the spread simulator or establish performance in future
+        years.
+      </p>
+      <div class="tag second"><b></b> EXPERIMENT 02 &nbsp; / &nbsp; SURROGATE MODEL</div>
+      <h1>Can we approximate the simulator?</h1>
+      <p>
+        For each test landscape, fit a ridge regression on the other two landscapes. The target is
+        area reached in 60 minutes on the finite grid. Lower mean absolute error (MAE) is better.
+      </p>
+      <section class="labgrid">
+        <div>
+          <div class="caption">1,260 SIMULATED RUNS</div>
+          <h2>Unseen landscape errors</h2>
+          <div id="scores"></div>
+          <p>
+            Each row holds out 420 weather scenarios. The baseline predicts the median area of the
+            training runs. The model does not beat it everywhere.
+          </p>
+        </div>
+        <div>
+          <div class="caption">CURRENT INPUTS · FIXED 60 MIN HORIZON</div>
+          <h2 id="estimateName"></h2>
+          <div id="estimate"></div>
+          <p>
+            Results refer to the simulator only. A single ignition per landscape and synthetic
+            weather limit transfer. The surrogate never controls the fire animation.
+          </p>
+        </div>
+      </section>
+    </article>
+    <article id="notes" hidden>
+      <div class="tag"><b></b> MODEL NOTES &nbsp; / &nbsp; V0.1</div>
+      <h1>What the map measures</h1>
+      <p>
+        A research sandbox for asking how wind, terrain and assumed fuel change simulated fire
+        extent in northern Algeria. Ignitions are hypothetical. Do not use for emergency decisions.
+      </p>
+      <div class="labgrid">
+        <div>
+          <h2>01 &nbsp; Terrain &amp; land cover</h2>
+          <p>
+            Each 12 × 12 km window contains 240 × 240 cells. Elevation is sampled from
+            <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen terrain tiles</a>
+            including SRTM. Vertical relief is exaggerated 1.55×. Texture shading is illustrative.
+          </p>
+          <p>
+            Land classes are an approximate mode of 10 m pixels. Contains modified Copernicus
+            Sentinel data (2021) processed by ESA WorldCover consortium.
+            <a href="https://esa-worldcover.org/en/data-access">WorldCover 2021 v200</a>, CC BY 4.0.
+            Land cover is a proxy for fuel, not a measurement of fuel load.
+          </p>
+        </div>
+        <div>
+          <h2>02 &nbsp; Weather &amp; wind</h2>
+          <p>
+            Choose an archived hourly estimate from
+            <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0) or adjust the sliders. The
+            selected weather is held constant over all cells and times. Wind points
+            <strong>toward</strong> the displayed bearing, clockwise from true north.
+          </p>
+          <p>
+            White streaks indicate direction. The scale bar measures the horizontal projection at
+            the map center. Select 2D for north-up distances.
+          </p>
+        </div>
+        <div>
+          <h2>03 &nbsp; Spread assumptions</h2>
+          <p>
+            Dijkstra's algorithm finds the earliest arrival over eight neighboring cells. Travel
+            time is distance divided by a heuristic speed that increases with tailwind, heat and
+            uphill grade. Relative humidity slows the front. A seeded field adds variation.
+          </p>
+          <p>
+            Area reached counts every visited cell. The orange front marks the last 14 minutes. Each
+            cell adds 0.25 ha. The bright edge is smoothed for viewing. Comparisons keep the
+            ignition and seed fixed.
+          </p>
+        </div>
+        <div>
+          <h2>04 &nbsp; Scope &amp; uncertainty</h2>
+          <p>
+            Coefficients are uncalibrated. The model omits spotting, suppression, changing weather
+            and fuel depletion. Built, bare and water cells are excluded by assumption. Results stop
+            at the grid edge. Changing assumptions can strongly change area.
+          </p>
+          <p>
+            The research lab tests logistic regression on
+            <a href="https://doi.org/10.24432/C5KW4N">UCI Algerian Forest Fires</a> (CC BY 4.0).
+            Only temperature, humidity, wind speed and rain enter the classifier. It does not set
+            the spread rate. A separate ridge regression approximates 60-minute simulated area using
+            synthetic weather inputs.
+          </p>
+        </div>
+      </div>
+    </article>
+    <dialog id="modal">
+      <div class="asidehead">
+        <h2 id="dialogTitle"></h2>
+        <button aria-label="Close" id="close"><i data-i="X"></i></button>
+      </div>
+      <section id="body"></section>
+    </dialog>
+    <script src="vendor/three.js"></script>
+    <script src="vendor/icons.js"></script>
+    <script src="data/sites.js"></script>
+    <script src="data/models.js"></script>
+    <script src="src/spread.js"></script>
+    <script src="src/terrain.js"></script>
+    <script src="data/emulator.js"></script>
+    <script src="src/emulate.js"></script>
+    <script src="src/app.js"></script>
+  </body>
+</html>
